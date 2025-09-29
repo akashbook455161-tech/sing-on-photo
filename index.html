@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Signer Pro - Compact</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat&family=Dancing+Script&family=Kalam&family=Poppins:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --success-color: #16a34a;
+            --secondary-bg: #f3f4f6;
+            --container-bg: #ffffff;
+            --font-color: #1f2937;
+            --label-color: #4b5563;
+            --border-color: #d1d5db;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--secondary-bg);
+            margin: 0;
+            padding: 1rem;
+            color: var(--font-color);
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Center vertically */
+            min-height: 100vh;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr; /* Ratio of controls to preview */
+            gap: 2rem;
+            width: 100%;
+            max-width: 1300px; /* Increased max-width for wider layout */
+            background: var(--container-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .controls-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two sub-columns for controls */
+            grid-template-rows: auto auto 1fr; /* Let rows size naturally, last row for tips */
+            gap: 1.5rem 2rem;
+            align-content: start;
+        }
+        
+        #title-header { grid-column: 1 / -1; } /* Span both columns */
+        #upload-photo-section { grid-column: 1 / 2; }
+        #signature-section { grid-column: 1 / 2; }
+        #adjustments-section { grid-column: 2 / 3; grid-row: 2 / 3; }
+        #download-section { grid-column: 2 / 3; grid-row: 3 / 4; }
+        #tips-section { grid-column: 1 / -1; grid-row: 4 / 5; margin-top: 1rem; }
+
+        .preview-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 { margin-top: 0; font-size: 1.8rem; font-weight: 600; }
+        h2 { font-size: 1.1rem; margin-top: 0; margin-bottom: 0.75rem; color: var(--primary-color); border-bottom: 2px solid #e0e7ff; padding-bottom: 0.5rem; font-weight: 600; }
+        
+        .drop-zone {
+            position: relative; border: 2px dashed var(--border-color); border-radius: 8px; padding: 1rem; cursor: pointer; text-align: center; font-weight: 500; color: var(--label-color); margin-bottom: 1rem; transition: background-color 0.3s, border-color 0.3s; overflow: hidden;
+        }
+        .drop-zone:hover, .drop-zone.dragover { background-color: #eef2ff; border-color: var(--primary-color); }
+        .drop-zone input[type="file"] { display: none; }
+        .drop-zone .checkmark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5); font-size: 3rem; color: var(--success-color); opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; }
+        .drop-zone.is-success .checkmark { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        .drop-zone.is-success .drop-zone-label { opacity: 0; }
+        
+        .signature-toggle { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .signature-toggle label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; }
+        
+        #textPreview { border: 1px solid var(--border-color); background-color: #fafafa; border-radius: 6px; padding: 0.5rem; min-height: 60px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-top: 0.5rem; overflow: hidden; text-align: center; color: #000; }
+        
+        .alignment-controls { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .alignment-controls button { flex: 1; background-color: #f9fafb; border: 1px solid var(--border-color); border-radius: 6px; padding: 0.5rem; cursor: pointer; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+        .alignment-controls button.active { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .alignment-controls button svg { width: 24px; height: 24px; vertical-align: middle; }
+
+        .control-group { margin-bottom: 1rem; }
+        .control-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--label-color); }
+        .control-group input[type="text"], .control-group input[type="number"], .control-group select, .control-group input[type="color"] { width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; transition: border-color 0.3s, box-shadow 0.3s; }
+        .control-group input:focus, .control-group select:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px #c7d2fe; outline: none; }
+        input[type="color"] { padding: 0.25rem; height: 40px; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; background: #e5e7eb; border-radius: 5px; outline: none; transition: background 0.3s; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; background: var(--primary-color); border-radius: 50%; cursor: pointer; border: 3px solid var(--container-bg); box-shadow: var(--shadow); }
+        input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; background: var(--primary-color); border-radius: 50%; cursor: pointer; border: 3px solid var(--container-bg); box-shadow: var(--shadow); }
+
+        #previewCanvas { width: 100%; height: auto; border: 1px solid var(--border-color); background-image: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill-opacity=".05"><rect width="10" height="10" fill="%231f2937"/><rect x="10" y="10" width="10" height="10" fill="%231f2937"/></svg>'); border-radius: 8px; box-shadow: var(--shadow); }
+
+        .download-button { width: 100%; background-color: var(--success-color); color: var(--container-bg); padding: 14px 25px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: background-color 0.3s, transform 0.2s; cursor: pointer; border: none; font-size: 1.1rem; }
+        .download-button:hover:not(:disabled) { background-color: #15803d; transform: translateY(-2px); }
+        .download-button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        
+        .notice-box { padding: 0.75rem 1rem; border-radius: 6px; margin-top: 1rem; font-size: 0.9rem; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s; background-color: #fefce8; color: #a16207; border: 1px solid #fde68a; }
+        .notice-box.is-visible { opacity: 1; transform: translateY(0); }
+        
+        #tips-section ul { list-style-type: none; padding-left: 0; font-size: 0.85rem; color: var(--label-color); margin: 0; }
+        #tips-section li { padding: 0.2rem 0 0.2rem 24px; position: relative; }
+        #tips-section li::before { content: '💡'; position: absolute; left: 0; }
+        
+        .hidden { display: none; }
+
+        @media (max-width: 1024px) { /* Switch to single column for tablets and below */
+            .main-container, .controls-area { display: flex; flex-direction: column; }
+            body { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="controls-area">
+        <div id="title-header">
+             <h1>Photo Signer Pro</h1>
+        </div>
+       
+        <div id="upload-photo-section">
+            <h2>1. Upload Photo</h2>
+            <div id="photoDropZone" class="drop-zone">
+                <span class="checkmark">✔</span>
+                <label for="passportPhotoInput" class="drop-zone-label">Click, Paste, or Drop Photo</label>
+                <input type="file" id="passportPhotoInput" accept="image/*"/>
+            </div>
+        </div>
+        
+        <div id="signature-section">
+            <h2>2. Add Signature</h2>
+            <div class="signature-toggle">
+                <label><input type="radio" name="signatureType" value="upload" checked> Upload</label>
+                <label><input type="radio" name="signatureType" value="text"> Type Text</label>
+            </div>
+            <div id="uploadSignatureSection">
+                <div id="signatureDropZone" class="drop-zone">
+                    <span class="checkmark">✔</span>
+                    <label for="signatureInput" class="drop-zone-label">Click, Paste, or Drop PNG</label>
+                    <input type="file" id="signatureInput" accept="image/png"/>
+                </div>
+            </div>
+            <div id="textSignatureSection" class="hidden">
+                 <div class="control-group">
+                    <input type="text" id="signatureText" placeholder="Your Name">
+                </div>
+                <div id="textPreview">Signature</div>
+            </div>
+        </div>
+
+        <div id="adjustments-section">
+             <h2>3. Adjustments</h2>
+              <div id="text-style-controls" class="hidden">
+                  <div class="control-group">
+                    <label for="signatureFont">Font Style</label>
+                    <select id="signatureFont">
+                        <option style="font-family: 'Dancing Script', cursive;" value="Dancing Script">Dancing Script</option>
+                        <option style="font-family: 'Caveat', cursive;" value="Caveat">Caveat</option>
+                        <option style="font-family: 'Kalam', cursive;" value="Kalam">Kalam</option>
+                        <option style="font-family: 'Sacramento', cursive;" value="Sacramento">Sacramento</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="signatureColor">Font Color</label>
+                    <input type="color" id="signatureColor" value="#000000">
+                </div>
+              </div>
+            <div class="control-group">
+                <label>Alignment</label>
+                <div class="alignment-controls" id="alignmentControls">
+                    <button type="button" data-align="left" title="Align Left"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zM2 10a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5A.75.75 0 012 10zm0 5.25a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" /></svg></button>
+                    <button type="button" data-align="center" class="active" title="Align Center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zM5.25 10a.75.75 0 01.75-.75h8a.75.75 0 010 1.5h-8a.75.75 0 01-.75-.75zM2 15.25a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" /></svg></button>
+                    <button type="button" data-align="right" title="Align Right"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zM9.75 10a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 15.25a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" /></svg></button>
+                </div>
+            </div>
+            <div class="control-group">
+                <label for="sizeSlider">Size: <span id="sizeValue">1.0</span>x</label>
+                <input type="range" min="0.2" max="3.0" value="1.0" step="0.1" class="slider" id="sizeSlider">
+            </div>
+            <div class="control-group">
+                <label for="offsetSlider">Vertical Offset: <span id="offsetValue">0</span>px</label>
+                <input type="range" min="-150" max="150" value="0" class="slider" id="offsetSlider">
+            </div>
+        </div>
+
+        <div id="download-section">
+            <h2>4. Download</h2>
+            <div class="control-group">
+                <label for="fileName">Filename</label>
+                <input type="text" id="fileName" placeholder="signed-photo">
+            </div>
+            <div class="control-group">
+                <label for="fileSize">Target Size (KB)</label>
+                <input type="number" id="fileSize" placeholder="PNG max quality">
+            </div>
+            <button id="downloadButton" class="download-button" disabled>Download Photo</button>
+            <div id="noticeBox" class="notice-box"></div>
+        </div>
+        
+        <div id="tips-section">
+            <h2>5. Quick Tips</h2>
+            <ul>
+                <li>Use a transparent PNG for image signatures.</li>
+                <li>Pasting works! Copy an image and press Ctrl+V.</li>
+                <li>Target size saves as JPG (loses transparency).</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="preview-column">
+        <canvas id="previewCanvas"></canvas>
+    </div>
+</div>
+
+<script>
+    // JS Logic remains the same, only one minor change in handleSignatureTypeChange to show/hide text style controls
+    const passportPhotoInput = document.getElementById('passportPhotoInput');
+    const signatureInput = document.getElementById('signatureInput');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+    const offsetSlider = document.getElementById('offsetSlider');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const downloadButton = document.getElementById('downloadButton');
+    const photoDropZone = document.getElementById('photoDropZone');
+    const signatureDropZone = document.getElementById('signatureDropZone');
+    const signatureRadios = document.querySelectorAll('input[name="signatureType"]');
+    const uploadSignatureSection = document.getElementById('uploadSignatureSection');
+    const textSignatureSection = document.getElementById('textSignatureSection');
+    const signatureText = document.getElementById('signatureText');
+    const signatureFont = document.getElementById('signatureFont');
+    const signatureColor = document.getElementById('signatureColor');
+    const alignmentControls = document.getElementById('alignmentControls');
+    const textPreview = document.getElementById('textPreview');
+    const textStyleControls = document.getElementById('text-style-controls');
+
+    let passportPhoto = null;
+    let signatureImage = null;
+    let state = {
+        signatureType: 'upload',
+        offset: 0,
+        scale: 1.0,
+        align: 'center'
+    };
+
+    passportPhotoInput.addEventListener('change', (e) => handleFileLoad(e.target.files[0], 'passport'));
+    signatureInput.addEventListener('change', (e) => handleFileLoad(e.target.files[0], 'signature'));
+    
+    [photoDropZone, signatureDropZone].forEach(zone => {
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', (e) => { e.preventDefault(); zone.classList.remove('dragover'); });
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+            handleFileLoad(e.dataTransfer.files[0], zone.id === 'photoDropZone' ? 'passport' : 'signature');
+        });
+    });
+
+    document.addEventListener('paste', handlePaste);
+    signatureRadios.forEach(radio => radio.addEventListener('change', handleSignatureTypeChange));
+    
+    [signatureText, signatureFont, signatureColor].forEach(el => el.addEventListener('input', () => {
+        updateTextPreview();
+        drawCombinedImage();
+    }));
+    
+    [sizeSlider, offsetSlider].forEach(el => el.addEventListener('input', () => {
+        updateState();
+        drawCombinedImage();
+    }));
+
+    alignmentControls.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        state.align = button.dataset.align;
+        alignmentControls.querySelector('.active').classList.remove('active');
+        button.classList.add('active');
+        drawCombinedImage();
+    });
+
+    downloadButton.addEventListener('click', downloadImage);
+    
+    function updateTextPreview() {
+        textPreview.textContent = signatureText.value || "Signature";
+        textPreview.style.fontFamily = signatureFont.value;
+        textPreview.style.color = signatureColor.value;
+    }
+
+    function showSuccess(zoneId) {
+        const zone = document.getElementById(zoneId);
+        zone.classList.add('is-success');
+        setTimeout(() => zone.classList.remove('is-success'), 2000);
+    }
+
+    function showNotice(message, duration = 4000) {
+        const noticeBox = document.getElementById('noticeBox');
+        noticeBox.textContent = message;
+        noticeBox.classList.add('is-visible');
+        setTimeout(() => noticeBox.classList.remove('is-visible'), duration);
+    }
+    
+    function handleFileLoad(file, type) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                if (type === 'passport') {
+                    passportPhoto = img;
+                    showSuccess('photoDropZone');
+                }
+                if (type === 'signature') {
+                    signatureImage = img;
+                    showSuccess('signatureDropZone');
+                }
+                drawCombinedImage();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    function handlePaste(e) {
+        const items = (e.clipboardData || window.clipboardData).items;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+                e.preventDefault();
+                const file = items[i].getAsFile();
+                const target = (state.signatureType === 'upload' && !signatureDropZone.classList.contains('hidden')) ? 'signature' : 'passport';
+                handleFileLoad(file, target);
+                break;
+            }
+        }
+    }
+
+    function handleSignatureTypeChange(e) {
+        state.signatureType = e.target.value;
+        uploadSignatureSection.classList.toggle('hidden', state.signatureType !== 'upload');
+        textSignatureSection.classList.toggle('hidden', state.signatureType !== 'text');
+        textStyleControls.classList.toggle('hidden', state.signatureType !== 'text');
+        if (state.signatureType === 'text') updateTextPreview();
+        drawCombinedImage();
+    }
+
+    function updateState() {
+        state.offset = parseInt(offsetSlider.value, 10);
+        state.scale = parseFloat(sizeSlider.value);
+        document.getElementById('offsetValue').textContent = state.offset;
+        document.getElementById('sizeValue').textContent = state.scale.toFixed(1);
+    }
+    
+    function drawCombinedImage() {
+        if (!passportPhoto) return;
+        downloadButton.disabled = false;
+        previewCanvas.width = passportPhoto.width;
+        previewCanvas.height = passportPhoto.height;
+        previewCtx.drawImage(passportPhoto, 0, 0);
+
+        const hasSignature = (state.signatureType === 'upload' && signatureImage) || (state.signatureType === 'text' && signatureText.value);
+        if (hasSignature) {
+            const { x, y, drawWidth, drawHeight } = calculateSignatureMetrics();
+            if (state.signatureType === 'upload') {
+                previewCtx.drawImage(signatureImage, x, y, drawWidth, drawHeight);
+            } else {
+                const fontSize = (passportPhoto.width / 8) * state.scale;
+                previewCtx.font = `${fontSize}px ${signatureFont.value}`;
+                previewCtx.fillStyle = signatureColor.value;
+                previewCtx.textAlign = state.align;
+                previewCtx.textBaseline = 'bottom';
+                previewCtx.fillText(signatureText.value, x, y);
+            }
+        }
+    }
+
+    function calculateSignatureMetrics() {
+        const baseWidth = passportPhoto.width * 0.8;
+        let drawWidth, drawHeight, x, y;
+
+        if (state.signatureType === 'upload' && signatureImage) {
+            drawWidth = baseWidth * state.scale;
+            drawHeight = (signatureImage.height / signatureImage.width) * drawWidth;
+        } else {
+            const fontSize = (passportPhoto.width / 8) * state.scale;
+            previewCtx.font = `${fontSize}px ${signatureFont.value}`;
+            const metrics = previewCtx.measureText(signatureText.value || "S");
+            drawWidth = metrics.width;
+            drawHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+        }
+
+        const padding = passportPhoto.width * 0.05;
+        if (state.align === 'left') {
+            x = padding;
+        } else if (state.align === 'right') {
+            x = passportPhoto.width - drawWidth - padding;
+        } else {
+            x = (passportPhoto.width - drawWidth) / 2;
+        }
+        
+        y = passportPhoto.height - (state.signatureType === 'text' ? padding : drawHeight) - (passportPhoto.height * 0.02) + state.offset;
+
+        if (state.signatureType === 'text') {
+             if (state.align === 'left') x = padding;
+             else if (state.align === 'right') x = passportPhoto.width - padding;
+             else x = passportPhoto.width / 2;
+        }
+        
+        return { x, y, drawWidth, drawHeight };
+    }
+
+    async function downloadImage() {
+        const fileNameInput = document.getElementById('fileName').value.trim();
+        const targetSizeKB = parseInt(document.getElementById('fileSize').value, 10);
+        let extension = 'png';
+        let mimeType = 'image/png';
+        
+        const downloadCanvas = document.createElement('canvas');
+        downloadCanvas.width = passportPhoto.width;
+        downloadCanvas.height = passportPhoto.height;
+        const downloadCtx = downloadCanvas.getContext('2d');
+        
+        downloadCtx.drawImage(passportPhoto, 0, 0);
+        const hasSignature = (state.signatureType === 'upload' && signatureImage) || (state.signatureType === 'text' && signatureText.value);
+        if (hasSignature) {
+            const { x, y, drawWidth, drawHeight } = calculateSignatureMetrics();
+            if (state.signatureType === 'upload') {
+                downloadCtx.drawImage(signatureImage, x, y, drawWidth, drawHeight);
+            } else {
+                const fontSize = (passportPhoto.width / 8) * state.scale;
+                downloadCtx.font = `${fontSize}px ${signatureFont.value}`;
+                downloadCtx.fillStyle = signatureColor.value;
+                downloadCtx.textAlign = state.align;
+                downloadCtx.textBaseline = 'bottom';
+                downloadCtx.fillText(signatureText.value, x, y);
+            }
+        }
+        
+        let dataUrl;
+        if (targetSizeKB && !isNaN(targetSizeKB)) {
+            mimeType = 'image/jpeg';
+            extension = 'jpg';
+            showNotice('Saving as JPG to meet size target...');
+            let quality = 0.95;
+            dataUrl = downloadCanvas.toDataURL(mimeType, quality);
+            let currentSizeKB = dataURLtoBlob(dataUrl).size / 1024;
+            while (currentSizeKB > targetSizeKB && quality > 0.1) {
+                quality -= 0.05;
+                dataUrl = downloadCanvas.toDataURL(mimeType, quality);
+                currentSizeKB = dataURLtoBlob(dataUrl).size / 1024;
+            }
+        } else {
+            dataUrl = downloadCanvas.toDataURL(mimeType);
+        }
+
+        const link = document.createElement('a');
+        const finalFileName = fileNameInput || 'signed-photo';
+        link.download = `${finalFileName}.${extension}`;
+        link.href = dataUrl;
+        link.click();
+    }
+    
+    function dataURLtoBlob(dataUrl) {
+        const arr = dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+              bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+        while(n--) u8arr[n] = bstr.charCodeAt(n);
+        return new Blob([u8arr], {type:mime});
+    }
+</script>
+</body>
+</html>
